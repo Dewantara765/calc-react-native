@@ -1,98 +1,174 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
-
+import { useState } from "react";
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [text, setText] = useState<string>("");
+  const [calculation, setCalculation] = useState<boolean>(false);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const inputAngka = (value: string) => {
+    if(calculation) {
+      setText(value);
+      setCalculation(false);
+    } else {
+      setText(text + value);
+    }
+    
+  }
+
+  const clear = () => {
+    setText("");
+    setCalculation(false);
+  }
+
+  const clearEntry = () => {
+    if(text && text.length > 0) {
+      setText(text.slice(0, -1));
+      if(text.length === 0) {
+        clear();
+      }
+    } else {
+      clear();
+    }
+  }
+
+  const inputOperator = (operator: string) => {
+    if (/[+*/-]$/.test(text)) {
+      setText(text.slice(0, -1) + operator);
+    } else {
+      setText(text + operator);
+    }
+    setCalculation(false);
+  }
+
+  const calculate = () => {
+    try {
+      let operationResult = eval(text.replace(/(^|[^0-9])0+(\d+)/g, '$1$2'))
+      if(operationResult === Infinity || operationResult === -Infinity) {
+        throw new Error("Error tidak bisa dibagi nol");
+      }
+      setText(Number.isFinite(operationResult) ? String(operationResult) : "Error");
+      setCalculation(true);
+      
+    } catch (error : any) {
+      if(error.message === "Error tidak bisa dibagi nol") {
+        setText("Error tidak bisa dibagi nol");
+        
+      } else {
+        setText("Error");
+      }
+      
+    }
+  }
+  return (
+    <SafeAreaView style={ styles.container }>
+      <TextInput
+        style={styles.input}
+        value={text}
+        keyboardType="numeric"></TextInput>
+      <View style={styles.numberContainer}>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("1")}>
+            <Text style={styles.text}>1</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("2")}>
+            <Text style={styles.text}>2</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("3")}>
+            <Text style={styles.text}>3</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("4")}>
+            <Text style={styles.text}>4</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("5")}>
+            <Text style={styles.text}>5</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("6")}>
+            <Text style={styles.text}>6</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("7")}>
+            <Text style={styles.text}>7</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("8")}>
+            <Text style={styles.text}>8</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("9")}>
+            <Text style={styles.text}>9</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka("0")}>
+            <Text style={styles.text}>0</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputAngka(".")}>
+            <Text style={styles.text}>.</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputOperator("+")}>
+            <Text style={styles.text}>+</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputOperator("-")}>
+            <Text style={styles.text}>-</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputOperator("*")}>
+            <Text style={styles.text}>*</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => inputOperator("/")}>
+            <Text style={styles.text}>/</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => clear()}>
+            <Text style={styles.text}>C</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => clearEntry()}>
+            <Text style={styles.text}>CE</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.button} onPress={() => calculate()}>
+            <Text style={styles.text}>=</Text>
+        </TouchableOpacity>
+      </View>
+        
+          
+         
+      
+      
+   </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  text: {
+    color: "#fff",
+    textAlign: "center",
+    fontWeight: "bold",
+    fontSize: 30,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  container: {
+    flex: 1,
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
+    backgroundColor: "#fff",
+    padding: 20
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  numberContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,  
   },
-});
+  input: {
+    width: 320,
+    padding: 15,
+    borderRadius: 5,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    fontSize: 20,
+  },
+  boldText: {
+    fontWeight: "bold",
+    marginBottom: 10
+  },
+  button: {
+    marginTop: 10,
+    backgroundColor: "#007BFF",
+    padding: 10,
+    borderRadius: 5,
+    width: 100
+  },
+ 
+
+})
